@@ -1,8 +1,8 @@
 package main
 
 import (
+	"context"
 	"embed"
-
 	"log"
 	"time"
 
@@ -85,8 +85,8 @@ func main() {
 	}()
 
 	gh, err := github.New(github.Config{
-		Repository:    "yourorg/your-repo", // ← change this
-		ChecksumAsset: "SHA256SUMS",        // sibling file with sha256 digests
+		Repository:    "SweetWhen/wails3update", // ← change this
+		ChecksumAsset: "SHA256SUMS",             // sibling file with sha256 digests
 	})
 	if err != nil {
 		log.Fatalf("github.New: %v", err)
@@ -98,6 +98,17 @@ func main() {
 	}); err != nil {
 		log.Fatalf("Updater.Init: %v", err)
 	}
+
+	menu := app.Menu.New()
+	app.Menu.SetApplicationMenu(menu)
+	appMenu := menu.AddSubmenu("App")
+	appMenu.Add("Check for Updates...").OnClick(func(ctx *application.Context) {
+		go func() {
+			if err := app.Updater.CheckAndInstall(context.Background()); err != nil {
+				app.Logger.Error("update", "error", err)
+			}
+		}()
+	})
 
 	// Run the application. This blocks until the application has been exited.
 	err = app.Run()
